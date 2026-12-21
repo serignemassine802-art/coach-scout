@@ -12,7 +12,7 @@ Proyecto final del programa. **Coach Scout** ayuda a futbolistas internacionales
 
 **URL:** https://coach-scout.onrender.com  ← *se actualiza con la URL real tras el despliegue*
 
-Prueba rápida: escribe un nombre de usuario (p. ej. `demo`) y pulsa uno de los ejemplos. La pestaña **Métricas** muestra latencias, tokens y uso de herramientas, y la pestaña **Estado** comprueba Ollama y el índice RAG. En el plan gratuito de Render el servicio se duerme tras 15 min sin visitas: la primera carga puede tardar ~1 minuto.
+Prueba rápida: escribe un nombre de usuario (p. ej. `demo`) y pulsa uno de los ejemplos. La pestaña **Métricas** muestra latencias, tokens y uso de herramientas, y la pestaña **Estado** comprueba el proveedor del modelo y el índice RAG. En el plan gratuito de Render el servicio se duerme tras 15 min sin visitas: la primera carga puede tardar ~1 minuto.
 
 Evidencias del funcionamiento (capturas en `docs/img/`):
 
@@ -38,10 +38,10 @@ En local funciona 100 % con modelos abiertos servidos por **Ollama**; la demo p�
 | **Agente / grafo** | `StateGraph` de LangGraph: `guard → agent ⇄ tools → END`, con límite de pasos | `src/recruiting_agent/graph.py` |
 | **Memoria** | Corto plazo: historial por conversación en checkpointer SQLite + recorte por tokens. Largo plazo: perfil y seguimiento por usuario en SQLite, inyectado en el prompt | `memory.py`, `graph.py` |
 | **Herramientas** | 8 herramientas validadas: `buscar_documentacion`, `buscar_programas`, `guardar_dato_perfil`, `ver_perfil`, `registrar_contacto`, `ver_seguimiento`, `redactar_email_entrenador`, `dias_hasta` | `tools.py` |
-| **RAG** | Ingesta de `.md/.txt/.pdf` → troceado → embeddings `nomic-embed-text` → índice vectorial persistido; umbral de relevancia y citas `[fuente]` | `rag.py`, `scripts/ingest.py`, `data/docs/` |
+| **RAG** | Ingesta de `.md/.txt/.pdf` → troceado → embeddings (`nomic-embed-text` en local, `gemini-embedding-001` en la nube) → índice vectorial persistido; umbral de relevancia y citas `[fuente]` | `rag.py`, `scripts/ingest.py`, `data/docs/` |
 | **Observabilidad** | Logs JSON con `trace_id` por petición, métricas (latencia p50/p95, tokens, herramientas, errores) en la pestaña *Métricas*, trazas opcionales en **Langfuse** | `observability.py` |
 | **Despliegue** | Público y gratuito en Render (Docker, modelo vía Gemini) + imagen Docker con Ollama para local | `Dockerfile.render`, `render.yaml`, `Dockerfile`, `start.sh`, `llm.py` |
-| **Errores y casos límite** | Guardrails de entrada, errores de herramientas devueltos al LLM, Ollama caído/timeout, bucles de herramientas, contexto largo, respuestas vacías, índice obsoleto… | `guardrails.py`, `graph.py`, `agent.py` |
+| **Errores y casos límite** | Guardrails de entrada, errores de herramientas devueltos al LLM, modelo caído/timeout/límite de peticiones, bucles de herramientas, contexto largo, respuestas vacías, índice obsoleto… | `guardrails.py`, `graph.py`, `agent.py` |
 | **Pruebas** | 43 tests con LLM guionizado (sin Ollama) + prueba de humo con modelo real | `tests/`, `scripts/smoke_test.py` |
 
 Detalles de diseño: **[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)**.
