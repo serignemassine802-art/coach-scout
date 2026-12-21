@@ -42,7 +42,7 @@ En local funciona 100 % con modelos abiertos servidos por **Ollama**; la demo p�
 | **Observabilidad** | Logs JSON con `trace_id` por petición, métricas (latencia p50/p95, tokens, herramientas, errores) en la pestaña *Métricas*, trazas opcionales en **Langfuse** | `observability.py` |
 | **Despliegue** | Público y gratuito en Render (Docker, modelo vía Gemini) + imagen Docker con Ollama para local | `Dockerfile.render`, `render.yaml`, `Dockerfile`, `start.sh`, `llm.py` |
 | **Errores y casos límite** | Guardrails de entrada, errores de herramientas devueltos al LLM, modelo caído/timeout/límite de peticiones, bucles de herramientas, contexto largo, respuestas vacías, índice obsoleto… | `guardrails.py`, `graph.py`, `agent.py` |
-| **Pruebas** | 43 tests con LLM guionizado (sin Ollama) + prueba de humo con modelo real | `tests/`, `scripts/smoke_test.py` |
+| **Pruebas** | 45 tests con LLM guionizado (sin Ollama) + prueba de humo con modelo real | `tests/`, `scripts/smoke_test.py` |
 
 Detalles de diseño: **[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)**.
 
@@ -79,7 +79,7 @@ python scripts\cli.py --user serigne
 ### Tests
 
 ```powershell
-pytest -q                       # 43 tests, no necesitan Ollama
+pytest -q                       # 45 tests, no necesitan Ollama
 python scripts\smoke_test.py    # prueba real con Ollama: latencias y casos límite
 ```
 
@@ -96,7 +96,7 @@ El agente admite dos proveedores de modelos, elegidos con `LLM_PROVIDER` (el có
 | Entorno | Proveedor | Modelos | Cómo |
 |---|---|---|---|
 | Local / Docker con Ollama | `ollama` | `qwen2.5:3b` + `nomic-embed-text` | `python app.py` o `Dockerfile` |
-| **Nube (demo pública)** | `gemini` | `gemini-3.6-flash` + `gemini-embedding-001` (capa gratuita) | `Dockerfile.render` + `render.yaml` en **Render** |
+| **Nube (demo pública)** | `gemini` | `gemini-3.6-flash` (respaldo automático: `gemini-3.5-flash-lite`) + `gemini-embedding-001` (capa gratuita) | `Dockerfile.render` + `render.yaml` en **Render** |
 
 ¿Por qué no Hugging Face Spaces? Desde 2026 los Spaces con Docker o Gradio exigen el plan PRO de pago, y los planes gratuitos de Render/Koyeb (512 MB de RAM, 0,1 CPU) no pueden ejecutar un modelo propio. Por eso, en la nube el modelo se consume por API y en local se sigue usando Ollama.
 
