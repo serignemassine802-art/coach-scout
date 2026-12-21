@@ -16,6 +16,26 @@ from functools import lru_cache
 from .config import settings
 
 
+def _gemini_chat(model: str):
+    from langchain_google_genai import ChatGoogleGenerativeAI
+
+    return ChatGoogleGenerativeAI(
+        model=model,
+        google_api_key=os.getenv("GOOGLE_API_KEY") or None,
+        timeout=settings.llm_timeout_s,
+        max_retries=2,
+    )
+
+
+@lru_cache(maxsize=1)
+def get_fallback_chat_model():
+    """Modelo de respaldo (solo Gemini): se usa si el principal da 503/429. Vacío = sin respaldo."""
+    name = settings.fallback_chat_model
+    if settings.llm_provider != "gemini" or not name or name == settings.chat_model:
+        return None
+    return _gemini_chat(name)
+
+
 @lru_cache(maxsize=1)
 def get_chat_model():
     if settings.llm_provider == "gemini":

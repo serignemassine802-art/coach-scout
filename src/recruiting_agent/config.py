@@ -48,6 +48,7 @@ class Settings:
     ollama_base_url: str = field(default_factory=lambda: os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"))
     chat_model: str = field(default_factory=lambda: os.getenv("CHAT_MODEL") or _DEFAULTS[_provider()]["chat"])
     embed_model: str = field(default_factory=lambda: os.getenv("EMBED_MODEL") or _DEFAULTS[_provider()]["embed"])
+    fallback_chat_model: str = field(default_factory=lambda: os.getenv("FALLBACK_CHAT_MODEL", "gemini-3.5-flash-lite"))
     temperature: float = field(default_factory=lambda: _env_float("TEMPERATURE", 0.2))
     llm_timeout_s: int = field(default_factory=lambda: _env_int("LLM_TIMEOUT_S", 120))
     num_ctx: int = field(default_factory=lambda: _env_int("NUM_CTX", 8192))

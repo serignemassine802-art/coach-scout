@@ -99,6 +99,9 @@ def classify_llm_error(exc: Exception) -> tuple[str, str]:
     """Traduce errores del proveedor del modelo a (código, mensaje para el usuario)."""
     text = f"{type(exc).__name__}: {exc}".lower()
     provider = "Gemini" if settings.llm_provider == "gemini" else "Ollama"
+    if any(s in text for s in ("503", "unavailable", "overloaded", "high demand")):
+        return "llm_overloaded", ("El modelo está saturado en este momento (alta demanda en el proveedor). "
+                                  "Espera unos segundos y vuelve a intentarlo.")
     if any(s in text for s in ("resourceexhausted", "resource_exhausted", "429", "quota", "rate limit")):
         return "llm_rate_limit", ("Se ha alcanzado el límite de peticiones del modelo (capa gratuita). "
                                   "Espera un minuto y vuelve a intentarlo.")
@@ -118,8 +121,12 @@ def classify_llm_error(exc: Exception) -> tuple[str, str]:
     return "llm_error", "Ha ocurrido un error al generar la respuesta. Inténtalo de nuevo."
 
 
-def build_graph(llm: BaseChatModel, tools: list, memory: LongTermMemory, checkpointer: Any = None):
+def build_graph(llm: BaseChatModel, tools: list, memory: LongTermMemory, checkpointer: Any = None,
+                fallback_llm: BaseChatModel | None = None):
     llm_with_tools = llm.bind_tools(tools)
+    if fallback_llm is not None:
+        # Si el modelo principal falla (p. ej. 503 "alta demanda" en la API), se reintenta con el de respaldo
+        llm_with_tools = llm_with_tools.with_fallbacks([fallback_llm.bind_tools(tools)])
     tool_node = ToolNode(tools, handle_tool_errors=_handle_tool_error)
 
     # ---------------- nodos ----------------

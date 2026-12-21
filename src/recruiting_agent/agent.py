@@ -36,19 +36,22 @@ class ChatResult:
 
 class RecruitingAgent:
     def __init__(self, llm: BaseChatModel | None = None, embeddings: Embeddings | None = None,
-                 cfg: Settings | None = None, checkpointer=None, memory: LongTermMemory | None = None):
+                 cfg: Settings | None = None, checkpointer=None, memory: LongTermMemory | None = None,
+                 fallback_llm: BaseChatModel | None = None):
         setup_logging()
         self.cfg = cfg or default_settings
         if llm is None or embeddings is None:
-            from .llm import get_chat_model, get_embeddings
+            from .llm import get_chat_model, get_embeddings, get_fallback_chat_model
 
+            if llm is None:
+                fallback_llm = fallback_llm or get_fallback_chat_model()
             llm = llm or get_chat_model()
             embeddings = embeddings or get_embeddings()
         self.memory = memory or LongTermMemory(self.cfg.memory_db)
         self.kb = KnowledgeBase(embeddings, self.cfg.index_path, self.cfg.docs_dir, self.cfg.embed_model)
         self.tools = build_tools(self.memory, self.kb, self.cfg.programs_csv)
         self.checkpointer = checkpointer if checkpointer is not None else get_checkpointer(self.cfg.checkpoint_db)
-        self.graph = build_graph(llm, self.tools, self.memory, self.checkpointer)
+        self.graph = build_graph(llm, self.tools, self.memory, self.checkpointer, fallback_llm=fallback_llm)
 
     def warmup(self) -> None:
         """Carga (o construye) el índice RAG al arrancar para no penalizar la 1.ª pregunta."""
