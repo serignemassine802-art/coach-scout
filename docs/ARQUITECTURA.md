@@ -119,7 +119,7 @@ El `user_id` llega a las herramientas por `RunnableConfig` (no lo elige el model
 
 - Latencia de varios segundos por respuesta en CPU; un modelo de 3B a veces elige mal la herramienta (mitigado con validación y reintento).
 - Persistencia efímera en Render (plan gratuito) → migrar a Postgres gestionado.
-- La capa gratuita de Gemini limita las peticiones por minuto: con varios usuarios a la vez aparecerá el aviso `llm_rate_limit`.
+- La capa gratuita de Gemini limita las peticiones por minuto y a veces responde 503 ("alta demanda"). Mitigación: reintentos automáticos y un **modelo de respaldo** (`FALLBACK_CHAT_MODEL`, por defecto `gemini-3.5-flash-lite`) encadenado con `with_fallbacks`; si ambos fallan, el usuario ve un aviso claro (`llm_overloaded` / `llm_rate_limit`) y el turno no se guarda en el historial.
 - El catálogo de universidades es de demostración → importar la lista real del jugador o conectar una fuente de datos.
 - Evaluación automática de calidad del RAG (p. ej. conjunto de preguntas con respuesta esperada y métricas de *faithfulness*).
 - Autenticación real de usuarios (ahora el usuario se identifica por un nombre).
