@@ -67,3 +67,23 @@ def test_list_content_from_provider_is_joined(make_agent):
     msg = AIMessage(content=[{"type": "text", "text": "Hola "}, {"type": "text", "text": "Serigne"}])
     r = make_agent(ScriptedChatModel(messages=iter([msg]))).chat("hola", user_id="u", thread_id="t")
     assert r.text == "Hola Serigne"
+
+
+def test_overloaded_error_is_classified():
+    code, msg = classify_llm_error(Exception("503 UNAVAILABLE: This model is currently experiencing high demand"))
+    assert code == "llm_overloaded" and "saturado" in msg
+
+
+def test_fallback_model_is_used_when_primary_fails(make_agent, cfg, memory, embeddings):
+    from langgraph.checkpoint.memory import InMemorySaver
+
+    from conftest import FailingChatModel
+    from recruiting_agent.agent import RecruitingAgent
+
+    primary = FailingChatModel(messages=iter([]))
+    object.__setattr__(primary, "exc", RuntimeError("503 UNAVAILABLE high demand"))
+    backup = ScriptedChatModel(messages=iter([AIMessage(content="respuesta del respaldo")]))
+    agent = RecruitingAgent(llm=primary, embeddings=embeddings, cfg=cfg, checkpointer=InMemorySaver(),
+                            memory=memory, fallback_llm=backup)
+    r = agent.chat("hola", user_id="u", thread_id="t")
+    assert r.error is None and r.text == "respuesta del respaldo"
