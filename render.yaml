@@ -1,0 +1,24 @@
+# Blueprint de Render: despliegue gratuito de Coach Scout (Docker, sin Ollama, modelo vía Gemini).
+# Render → New → Blueprint → elegir este repositorio. Pedirá el valor de GOOGLE_API_KEY.
+services:
+  - type: web
+    name: coach-scout
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: CHAT_MODEL
+        value: gemini-3.6-flash
+      - key: EMBED_MODEL
+        value: gemini-embedding-001
+      - key: GOOGLE_API_KEY
+        sync: false   # secreto: se introduce en el panel de Render, nunca en el repositorio
+      - key: MAX_TOOL_STEPS
+        value: "4"
+      - key: LOG_LEVEL
+        value: INFO

@@ -1,0 +1,21 @@
+# Imagen ligera para la nube (Render, plan gratuito): sin Ollama.
+# El modelo de chat y los embeddings se sirven desde la API de Gemini (LLM_PROVIDER=gemini).
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    GRADIO_ANALYTICS_ENABLED=False \
+    LLM_PROVIDER=gemini \
+    STORAGE_DIR=/app/storage \
+    PORT=7860
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+
+COPY . .
+RUN useradd -m -u 1000 app && mkdir -p /app/storage && chown -R app:app /app
+USER app
+
+# Render inyecta PORT; app.py lo lee. El índice RAG se construye al arrancar (warmup).
+CMD ["python", "app.py"]
