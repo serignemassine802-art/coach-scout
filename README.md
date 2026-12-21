@@ -10,18 +10,23 @@ Proyecto final del programa. **Coach Scout** ayuda a futbolistas internacionales
 
 ## 🚀 Demo desplegada
 
-**URL:** https://coach-scout.onrender.com  ← *se actualiza con la URL real tras el despliegue*
+**URL:** https://coach-scout.onrender.com · **Código:** https://github.com/serignemassine802-art/coach-scout
 
 Prueba rápida: escribe un nombre de usuario (p. ej. `demo`) y pulsa uno de los ejemplos. La pestaña **Métricas** muestra latencias, tokens y uso de herramientas, y la pestaña **Estado** comprueba el proveedor del modelo y el índice RAG. En el plan gratuito de Render el servicio se duerme tras 15 min sin visitas: la primera carga puede tardar ~1 minuto.
 
-Evidencias del funcionamiento (capturas en `docs/img/`):
+Evidencias del funcionamiento (capturas de la demo desplegada, 21/12/2026):
 
-| | |
-|---|---|
-| Chat con RAG y citas | `docs/img/chat.png` |
-| Memoria entre conversaciones | `docs/img/memoria.png` |
-| Métricas | `docs/img/metricas.png` |
-| Traza en Langfuse (opcional) | `docs/img/langfuse.png` |
+**Chat con herramientas + RAG con citas** — guarda el perfil (`guardar_dato_perfil` ×3) y responde citando `[divisiones_y_becas.md]`:
+
+![Chat](docs/img/chat.jpg)
+
+**Memoria a largo plazo** — en una conversación nueva el agente recuerda posición y altura (`ver_perfil`):
+
+![Memoria](docs/img/memoria.jpg)
+
+**Observabilidad** — pestaña *Métricas* (latencias p50/p95, tokens, herramientas y errores; los errores `llm` corresponden a respuestas 503 del modelo principal que resolvió el modelo de respaldo):
+
+![Métricas](docs/img/metricas.jpg)
 
 ---
 
